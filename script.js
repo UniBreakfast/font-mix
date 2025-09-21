@@ -42,45 +42,49 @@ const windowsFonts = [
 
 const [h1, p] = document.querySelectorAll('h1, p');
 
-randomizeFonts(h1);
+randomizeFonts(h1, 50);
 randomizeFonts(p);
 
-function randomizeFonts(element) {
+function randomizeFonts(element, fontSizeBase = 16) {
   const text = element.innerText;
-  const letters = text.split(/\b/).map(wrapWord);
+  const letters = text
+    .split(/(?<!')\b(?![',.!?])/)
+    .map(wrapWord.bind(null, fontSizeBase));
 
   element.replaceChildren(...letters);
 }
 
-function wrapWord(word) {
+function wrapWord(fontSizeBase, word) {
   const letters = word.split('');
   const span = document.createElement('span');
-  const charSpans = letters.map(wrapChar);
+  const charSpans = letters.map(wrapChar.bind(null, fontSizeBase));
 
   span.append(...charSpans);
   span.style.whiteSpace = 'nowrap';
-  
+
   return span;
 }
 
-function wrapChar(letter) {
+function wrapChar(fontSizeBase, letter) {
   const span = document.createElement('span');
-  const {style} = span;
+  const { style } = span;
 
   if (letter === ' ') {
     letter = '  ';
     style.whiteSpace = 'pre';
   } else {
     style.background = `hsl(${rnd(360)}, ${rnd(101)}%, ${94 + rnd(20)}%)`;
+    style.boxShadow = `0 0 3px #5555`;
   }
 
   span.innerText = letter;
   style.display = 'inline-block';
   style.lineHeight = '1';
-  style.padding = '1px';
+  style.padding = '3px 5px';
+  style.margin = '0 -3px';
   style.fontFamily = getRandomFont();
   style.color = `hsl(${rnd(360)}, ${rnd(101)}%, ${rnd(40)}%)`;
-  style.fontSize = `${22 + rnd(15)}px`;
+  style.fontSize = `${fontSizeBase + 26 + rnd(25)}px`;
   style.rotate = `${rnd(20) - 10}deg`;
 
   return span;
